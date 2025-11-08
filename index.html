@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QRコード 画像ダウンロード (データ非表示)</title>
+    <title>QRコード生成</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         body {
@@ -61,8 +61,7 @@
     </div>
 
     <script>
-        // 固定のURLプレフィックス
-        const PREFIIX_URL = 'https://x.com/yu_?';
+        const PREFIIX_URL = 'https://natsume-denpa.github.io/qr/?';
         
         function generateRandomString(length = 15) {
             const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -73,9 +72,8 @@
             return result;
         }
 
-        let currentQRCodeInstance = null; // QRコードインスタンスを保持
+        let currentQRCodeInstance = null; 
 
-        // QRコードを生成する関数
         function generateQRCode() {
             if (currentQRCodeInstance) {
                 currentQRCodeInstance.clear();
@@ -85,11 +83,6 @@
             const randomSuffix = generateRandomString();
             const fullData = PREFIIX_URL + randomSuffix; 
 
-            // ★★★ 変更点: 画面にデータを書き出す処理を削除 ★★★
-            // document.getElementById("random-data").textContent = fullData;
-            // document.getElementById("prefix-display").textContent = PREFIIX_URL; 
-
-            // QRコードを生成（結合後の文字列を使用）
             currentQRCodeInstance = new QRCode(document.getElementById("qrcode"), {
                 text: fullData,
                 width: 256,
@@ -100,7 +93,6 @@
             });
         }
 
-        // ダウンロード機能（余白を20pxに設定）
         function downloadQRCodeImage() {
             const qrcodeDiv = document.getElementById("qrcode");
             const originalCanvas = qrcodeDiv.querySelector('canvas'); 
@@ -113,7 +105,7 @@
             const originalWidth = originalCanvas.width;
             const originalHeight = originalCanvas.height;
 
-            const padding = 20; // 余白のサイズ (px)
+            const padding = 20; 
             
             const newWidth = originalWidth + padding * 2;
             const newHeight = originalHeight + padding * 2;
@@ -137,7 +129,6 @@
             a.click();
         }
 
-        // ページロード時の処理
         window.onload = function() {
             generateQRCode();
 
@@ -150,4 +141,5 @@
     </script>
 
 </body>
+
 </html>
