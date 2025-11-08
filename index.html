@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRコード 画像ダウンロード (データ非表示)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        #qrcode {
+            margin: 20px auto;
+            border: 1px solid #ccc; 
+            padding: 10px;
+            width: 256px;
+            height: 256px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .buttons-container {
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            margin: 5px;
+            transition: background-color 0.3s;
+        }
+        #regenerate-button {
+            background-color: #007bff;
+            color: white;
+        }
+        #download-button {
+            background-color: #28a745;
+            color: white;
+        }
+        #regenerate-button:hover {
+            background-color: #0056b3;
+        }
+        #download-button:hover {
+            background-color: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>QRコードジェネレーター</h1>
+
+    <div id="qrcode"></div>
+
+    <div class="buttons-container">
+        <button id="regenerate-button">新しいQRコードを生成</button>
+        <button id="download-button">画像をダウンロード (PNG)</button>
+    </div>
+
+    <script>
+        // 固定のURLプレフィックス
+        const PREFIIX_URL = 'https://x.com/yu_?';
+        
+        function generateRandomString(length = 15) {
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            return result;
+        }
+
+        let currentQRCodeInstance = null; // QRコードインスタンスを保持
+
+        // QRコードを生成する関数
+        function generateQRCode() {
+            if (currentQRCodeInstance) {
+                currentQRCodeInstance.clear();
+            }
+            document.getElementById("qrcode").innerHTML = "";
+
+            const randomSuffix = generateRandomString();
+            const fullData = PREFIIX_URL + randomSuffix; 
+
+            // ★★★ 変更点: 画面にデータを書き出す処理を削除 ★★★
+            // document.getElementById("random-data").textContent = fullData;
+            // document.getElementById("prefix-display").textContent = PREFIIX_URL; 
+
+            // QRコードを生成（結合後の文字列を使用）
+            currentQRCodeInstance = new QRCode(document.getElementById("qrcode"), {
+                text: fullData,
+                width: 256,
+                height: 256,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        }
+
+        // ダウンロード機能（余白を20pxに設定）
+        function downloadQRCodeImage() {
+            const qrcodeDiv = document.getElementById("qrcode");
+            const originalCanvas = qrcodeDiv.querySelector('canvas'); 
+
+            if (!originalCanvas) {
+                alert("QRコードがまだ生成されていません。");
+                return;
+            }
+
+            const originalWidth = originalCanvas.width;
+            const originalHeight = originalCanvas.height;
+
+            const padding = 20; // 余白のサイズ (px)
+            
+            const newWidth = originalWidth + padding * 2;
+            const newHeight = originalHeight + padding * 2;
+
+            const paddedCanvas = document.createElement('canvas');
+            paddedCanvas.width = newWidth;
+            paddedCanvas.height = newHeight;
+            const ctx = paddedCanvas.getContext('2d');
+
+            ctx.fillStyle = originalCanvas.style.backgroundColor || '#ffffff';
+            ctx.fillRect(0, 0, newWidth, newHeight);
+
+            ctx.drawImage(originalCanvas, padding, padding, originalWidth, originalHeight);
+
+            const imageURL = paddedCanvas.toDataURL("image/png");
+
+            const a = document.createElement('a');
+            const filename = 'qrcode_secret_' + new Date().getTime() + '.png';
+            a.download = filename;
+            a.href = imageURL;
+            a.click();
+        }
+
+        // ページロード時の処理
+        window.onload = function() {
+            generateQRCode();
+
+            const regenerateButton = document.getElementById('regenerate-button');
+            const downloadButton = document.getElementById('download-button');
+
+            regenerateButton.addEventListener('click', generateQRCode);
+            downloadButton.addEventListener('click', downloadQRCodeImage);
+        };
+    </script>
+
+</body>
+</html>
